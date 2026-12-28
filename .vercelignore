@@ -1,0 +1,16 @@
+# Vercel only publishes docs/ (see vercel.json). Keep the CLI upload small.
+/app/
+/clients/
+/benchmarks/
+/tests/
+/scripts/
+/.github/
+/packaging/
+/protocol/
+/src/
+/pyproject.toml
+/Makefile
+/.venv/
+/.scratch/
+/.tools/
+/runs/
