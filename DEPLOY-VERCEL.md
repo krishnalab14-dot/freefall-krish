@@ -51,6 +51,35 @@ Connect Vercel in Arena and ask the agent to deploy `krishnalab14-dot/freefall-k
 to a project named `freefall-site`. The agent deployment settings are the same as
 Option A: framework `Other`, no build command, output directory `docs`.
 
+## If Vercel says "Import multi-service project"
+
+That screen means Vercel looked at a branch **without** this `vercel.json` (for
+example `main` before this change is merged) and auto-detected the Python brain
+plus the Rust clients in `app/`, `clients/linux/` and `clients/windows/`. It then
+suggests a `services` config with `"runtime": "python"` and `"runtime": "rust"`.
+
+**Do not accept that suggestion.** Those services would try to run the desktop
+brain and the native clients as serverless code: a Vercel function has no screen,
+no microphone and no user session, so the build would either fail or produce
+something that cannot work. Nothing in `app/`, `clients/` or `src/` belongs on
+Vercel at all.
+
+Pick one of these instead:
+
+1. **Use the branch that has the config.** Import the project, then set
+   **Settings → Git → Production Branch** to the branch carrying `vercel.json`
+   (`arena/7157ad27-freefall-krish`), or deploy that branch directly with
+   `npx vercel --prod` from a checkout of it. Merging the config into `main`
+   fixes this for every future import.
+2. **Point Vercel at `docs/` only.** In the import screen set
+   **Root Directory** to `docs`, **Framework Preset** to `Other` and leave the
+   build, output and install commands empty. Detection then only sees static
+   HTML inside `docs/`, so the multi-service prompt never appears. This works
+   without merging anything; the site is served at the domain root, where the
+   relative `../style.css` and `../assets/` links still resolve correctly. The
+   only thing lost is the custom header, cache and trailing-slash rules in
+   `vercel.json`, which sit outside that root directory.
+
 ## After the first deploy
 
 - **Own domain:** Vercel → Project → Settings → Domains → add it, then point the
